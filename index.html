@@ -8,7 +8,7 @@
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a22;--surface:#22202a;--raise:#2b2835;--fg:#f0eff5;--muted:#9a96a8;--line:#363244;--shadow:0 12px 26px -4px rgba(10,9,14,.72),0 4px 10px -2px rgba(10,9,14,.55);--accent:#4493f8;--green:#3fb950;--btn:#238636;--purple:#ab7df8;--orange:#d29922;--red:#f85149;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#1c1a22;--surface:#22202a;--raise:#2b2835;--fg:#f0eff5;--muted:#9a96a8;--line:#363244;--shadow:0 12px 26px -4px rgba(10,9,14,.72),0 4px 10px -2px rgba(10,9,14,.55);--accent:#4493f8;--green:#3fb950;--btn:#238636;--purple:#ab7df8;--orange:#d29922;--red:#f85149;color-scheme:dark}
-html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 4.5rem);scroll-behavior:smooth}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 4.5rem)}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--body);padding:0 max(20px,env(safe-area-inset-left,0px)) 0 max(20px,env(safe-area-inset-right,0px))}
@@ -819,12 +819,14 @@ var pts=[[118,y,0],[220,115,650]];if(a)pts.push([380,115,550],[540,115,550]);
 mv(pts).then(function(){if(!a)br.style.stroke="var(--red)";return new Promise(function(r){setTimeout(r,a?100:500)})}).then(function(){if(alive)done(a)}).catch(function(){})}
 if(R){n=5;list=[1,0,1,1,0];draw();return noop}run();return function(){alive=false;clearTimeout(tm);pk.getAnimations().forEach(function(x){x.cancel()});pk.style.opacity=0;list=[];n=0;ch.innerHTML=""}};
 /* router */
-function smoothTo(el){if(el)el.scrollIntoView({behavior:R?"auto":"smooth",block:"start"})}
+var raf;function glide(y){cancelAnimationFrame(raf);var s0=window.scrollY,d=y-s0;if(R||Math.abs(d)<2){window.scrollTo(0,y);return}var t0=performance.now(),du=Math.min(900,Math.max(450,Math.abs(d)*.35));function st(n){var p=Math.min(1,(n-t0)/du),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;window.scrollTo(0,s0+d*e);if(p<1)raf=requestAnimationFrame(st)}raf=requestAnimationFrame(st)}
+["wheel","touchstart","keydown"].forEach(function(ev){window.addEventListener(ev,function(){cancelAnimationFrame(raf)},{passive:true})});
+function smoothTo(el){if(!el)return;glide(Math.max(0,el.getBoundingClientRect().top+window.scrollY-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)))}
 function route(){var h=location.hash.slice(1),i=V.indexOf(h);
 if(stop){stop();stop=null}
 $("#home").hidden=i>=0;V.forEach(function(v){$("#d-"+v).hidden=v!==h});
 if(i>=0){window.scrollTo(0,0);var s=S[h];if(s)stop=s($("#d-"+h+" .viz"))}
-else if(h){smoothTo(document.getElementById(h))}else window.scrollTo({top:0,behavior:R?"auto":"smooth"})}
+else if(h){smoothTo(document.getElementById(h))}else glide(0)}
 document.addEventListener("click",function(ev){
 var a=ev.target.closest&&ev.target.closest('a[href^="#"]');
 if(!a)return;
@@ -837,7 +839,7 @@ var wasDetail=$("#home").hidden;
 if(wasDetail){if(stop){stop();stop=null}$("#home").hidden=false;V.forEach(function(v){$("#d-"+v).hidden=true})}
 if(history.pushState)history.pushState(null,"",h?"#"+h:location.pathname+location.search);
 if(el)requestAnimationFrame(function(){smoothTo(el)});
-else window.scrollTo({top:0,behavior:R?"auto":"smooth"});
+else glide(0);
 });
 window.addEventListener("hashchange",route);route();
 })();
